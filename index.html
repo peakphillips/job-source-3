@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>The Ops Desk — Issue #3 | Executive Operations Job Board | Peak Phillips</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --brand: #1e5f7a; --brand-dark: #143f52; --brand-mid: #2c7a9a;
+    --brand-light: #e8f4f8; --accent: #f0a500; --accent-light: #fff8e6;
+    --white: #ffffff; --gray-50: #f7f9fb; --gray-100: #eef2f5;
+    --gray-200: #dde4ea; --gray-400: #9aaab8; --gray-600: #5a6a78;
+    --gray-900: #111c24; --radius: 12px; --radius-sm: 8px;
+    --shadow-hover: 0 8px 40px rgba(30,95,122,0.18);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; font-family: "DM Sans", sans-serif; background: var(--gray-50); color: var(--gray-900); }
+  .page-wrap { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* HEADER */
+  header { background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 60%, var(--brand-mid) 100%); padding: 28px 40px 36px; position: relative; overflow: hidden; flex-shrink: 0; }
+  header::before { content: ""; position: absolute; top: -60px; right: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+  header::after { content: ""; position: absolute; bottom: -60px; left: 30%; width: 180px; height: 180px; border-radius: 50%; background: rgba(240,165,0,0.08); }
+  .header-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+  .header-eyebrow { font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .header-title { font-family: Georgia, serif; font-size: 36px; font-weight: bold; color: #fff; line-height: 1.1; }
+  .header-subtitle { font-family: Georgia, serif; font-size: 13px; color: rgba(255,255,255,0.6); letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
+  .header-meta { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+  .meta-pill { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); border-radius: 100px; padding: 5px 14px; font-size: 12px; color: rgba(255,255,255,0.9); }
+
+  /* CONTROLS */
+  .controls-bar { background: var(--white); border-bottom: 1px solid var(--gray-200); padding: 14px 40px; flex-shrink: 0; box-shadow: 0 2px 12px rgba(30,95,122,0.06); z-index: 10; }
+  .controls-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--gray-400); pointer-events: none; }
+  #searchInput { width: 100%; padding: 10px 14px 10px 40px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-family: "DM Sans", sans-serif; font-size: 14px; color: var(--gray-900); background: var(--gray-50); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  #searchInput:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(30,95,122,0.1); background: var(--white); }
+  #searchInput::placeholder { color: var(--gray-400); }
+  .filter-group { display: flex; gap: 7px; align-items: center; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .filter-group::-webkit-scrollbar { display: none; }
+  .filter-label { font-size: 11px; font-weight: 600; color: var(--gray-400); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  .filter-btn { padding: 6px 14px; border-radius: 100px; border: 1.5px solid var(--gray-200); background: var(--white); font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--gray-600); cursor: pointer; transition: all 0.18s; white-space: nowrap; flex-shrink: 0; }
+  .filter-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+  .filter-btn.active { background: var(--brand); border-color: var(--brand); color: var(--white); }
+  #resultCount { font-size: 13px; color: var(--gray-400); white-space: nowrap; margin-left: auto; }
+  #resultCount strong { color: var(--brand); }
+
+  /* MAIN */
+  main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 28px 40px 48px; }
+  .main-inner { max-width: 1200px; margin: 0 auto; }
+
+  /* SECTOR */
+  .sector-heading { display: flex; align-items: center; gap: 12px; margin: 36px 0 16px; }
+  .sector-heading:first-child { margin-top: 0; }
+  .sector-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .sector-title { font-family: Georgia, serif; font-size: 15px; font-weight: bold; letter-spacing: 0.05em; text-transform: uppercase; color: var(--brand); }
+  .sector-line { flex: 1; height: 1px; background: var(--gray-200); }
+  .sector-count { font-size: 12px; font-weight: 600; color: var(--gray-400); background: var(--gray-100); padding: 2px 10px; border-radius: 100px; }
+
+  /* CARDS */
+  .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .job-card { background: var(--white); border: 1.5px solid var(--gray-200); border-radius: var(--radius); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; position: relative; overflow: hidden; transition: all 0.2s; }
+  .job-card::before { content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--brand-light); transition: background 0.2s; }
+  .job-card:hover { border-color: var(--brand); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+  .job-card:hover::before { background: var(--brand); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .job-title { font-family: Georgia, serif; font-size: 15px; font-weight: bold; color: var(--gray-900); line-height: 1.3; flex: 1; }
+  .job-card:hover .job-title { color: var(--brand); }
+  .apply-arrow { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.2s; }
+  .job-card:hover .apply-arrow { background: var(--brand); }
+  .job-card:hover .apply-arrow svg { stroke: white; }
+  .job-company { font-size: 13px; font-weight: 600; color: var(--brand-mid); }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--gray-600); background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 6px; padding: 3px 8px; }
+  .salary-tag { background: var(--accent-light); border-color: #f0c85a; color: #7a5200; font-weight: 600; }
+
+  /* NO RESULTS */
+  #noResults { display: none; text-align: center; padding: 80px 20px; color: var(--gray-400); }
+  #noResults .nr-icon { font-size: 48px; margin-bottom: 16px; }
+  #noResults h3 { font-family: Georgia, serif; font-size: 20px; color: var(--gray-600); margin-bottom: 8px; }
+
+  /* DISCLAIMER */
+  .disclaimer { font-size: 11px; color: var(--gray-400); text-align: center; padding: 20px 0 4px; font-style: italic; }
+
+  /* FOOTER */
+  footer { background: var(--brand-dark); color: rgba(255,255,255,0.6); text-align: center; padding: 20px; font-size: 13px; flex-shrink: 0; }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer strong { color: rgba(255,255,255,0.9); }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    header { padding: 22px 18px 28px; }
+    .header-title { font-size: 22px; }
+    .header-subtitle { font-size: 10px; }
+    .header-meta { gap: 8px; margin-top: 14px; }
+    .meta-pill { font-size: 10px; padding: 4px 10px; }
+    .controls-bar { padding: 10px 16px; }
+    .controls-inner { flex-direction: column; align-items: stretch; gap: 8px; }
+    .search-wrap { min-width: unset; }
+    .filter-group { flex-wrap: nowrap; }
+    .filter-label { display: none; }
+    #resultCount { margin-left: 0; text-align: right; font-size: 11px; }
+    main { padding: 16px 16px 40px; }
+    .jobs-grid { grid-template-columns: 1fr; gap: 10px; }
+    .job-card { padding: 16px; }
+    .job-title { font-size: 14px; }
+    .sector-title { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<header>
+  <div class="header-inner">
+    <div class="header-eyebrow">The Ops Desk · Issue #3 · April 2026</div>
+    <div class="header-top">
+      <div class="header-title">Executive Operations &amp; Administrative Roles</div>
+      <div class="header-subtitle">One-Stop Shop · Job Board &amp; Resources</div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg> 306 Active Roles</div>
+      <div class="meta-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Updated April 2026</div>
+      <div class="meta-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg> 14 Sectors Nationwide</div>
+      <div class="meta-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Remote, Hybrid &amp; On-Site</div>
+    </div>
+  </div>
+</header>
+
+<div class="controls-bar">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search by title, company, or location…"/>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Sector:</span>
+      <button class="filter-btn active" data-sector="all">All</button>
+      <button class="filter-btn" data-sector="Tech & AI">Tech &amp; AI</button>
+      <button class="filter-btn" data-sector="Financial Services">Finance</button>
+      <button class="filter-btn" data-sector="Healthcare">Healthcare</button>
+      <button class="filter-btn" data-sector="Higher Education">Higher Ed</button>
+      <button class="filter-btn" data-sector="Nonprofit">Nonprofit</button>
+      <button class="filter-btn" data-sector="Government">Gov't</button>
+      <button class="filter-btn" data-sector="Executive Admin">Exec Admin</button>
+      <button class="filter-btn" data-sector="other">More</button>
+    </div>
+    <div id="resultCount"><strong>306</strong> roles</div>
+  </div>
+</div>
+
+<main id="mainScroll">
+  <div class="main-inner">
+    <div id="mainContent"></div>
+    <div class="disclaimer">Listings curated from public sources and may have changed. Always verify directly with the employer. Peak Phillips does not act as a recruiter or staffing agency.</div>
+    <div id="noResults"><div class="nr-icon">🔍</div><h3>No roles found</h3><p>Try adjusting your search or filter.</p></div>
+  </div>
+</main>
+
+<footer>
+  <strong>Peak Phillips</strong> · The Ops Desk Issue #3 · April 2026 &nbsp;|&nbsp;
+  <a href="https://www.peakphillips.com/job-sourcing" target="_blank">Job Board</a> &nbsp;·&nbsp;
+  <a href="https://builtin.com/jobs/search/chief-of-staff" target="_blank">Built In</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/company/peakphillips" target="_blank">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="https://www.indeed.com" target="_blank">Indeed</a> &nbsp;·&nbsp;
+  <a href="https://www.glassdoor.com" target="_blank">Glassdoor</a> &nbsp;·&nbsp;
+  <a href="https://calendly.com/peakphillips" target="_blank">Book a Consultation</a> &nbsp;|&nbsp;
+  <a href="https://www.peakphillips.com" target="_blank">peakphillips.com</a>
+</footer>
+
+</div>
+<script>
+const JOBS = [
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"OpenAI", location:"San Francisco, CA", salary:"$200K–$350K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CFO", company:"MongoDB", location:"Austin, TX (Hybrid)", salary:"$129K–$253K", link:"https://builtin.com/job/chief-staff-cfo/7630289" },
+  { sector:"Tech & AI", title:"Chief of Staff – Product & Engineering", company:"CoreWeave", location:"Sunnyvale, CA", salary:"$188K–$275K", link:"https://builtin.com/job/chief-staff-product-engineering/8264295" },
+  { sector:"Tech & AI", title:"Chief of Staff to the COO", company:"Coinbase", location:"Remote (US)", salary:"$176K–$207K", link:"https://builtin.com/job/chief-staff-coo/7788275" },
+  { sector:"Tech & AI", title:"Chief of Staff to the CMO", company:"EliseAI", location:"New York City, NY", salary:"$150K–$220K", link:"https://builtin.com/job/chief-staff-cmo/7617252" },
+  { sector:"Tech & AI", title:"Chief of Staff", company:"Trail of Bits", location:"Remote (US)", salary:"$175K–$300K", link:"https://builtin.com/job/chief-staff/7862507" },
+  { sector:"Tech & AI", title:"Chief of Staff, Head of Business Operations", company:"Samsara", location:"Remote / Hybrid", salary:"$149K–$266K", link:"https://builtin.com/job/chief-staff-head-business-operations-people/8233452" },
+  { sector:"Tech & AI", title:"VP of Operations", company:"Anthropic", location:"San Francisco, CA", salary:"$200K–$300K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Director of Strategic Initiatives", company:"Stripe", location:"Remote (US)", salary:"$180K–$240K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Executive Business Partner to CEO", company:"Figma", location:"San Francisco, CA", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Senior Executive Assistant to CTO", company:"Salesforce", location:"San Francisco, CA (Hybrid)", salary:"$110K–$140K", link:"https://www.indeed.com/q-executive-assistant-technology-jobs.html" },
+  { sector:"Tech & AI", title:"Chief of Staff – Design", company:"Anduril Industries", location:"Costa Mesa, CA", salary:"$146K–$194K", link:"https://builtin.com/job/chief-staff/7566210" },
+  { sector:"Tech & AI", title:"Deputy Chief of Staff, Office of CEO", company:"Anduril Industries", location:"Costa Mesa, CA", salary:"$113K–$149K", link:"https://builtin.com/job/deputy-chief-staff-office-ceo/8235231" },
+  { sector:"Tech & AI", title:"Executive Operations Manager", company:"Palantir Technologies", location:"New York, NY", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"SharkNinja", location:"Miami, FL", salary:"Competitive", link:"https://builtin.com/job/chief-staff-ceo/7780899" },
+  { sector:"Tech & AI", title:"Chief of Staff to CMO", company:"CoreWeave", location:"Sunnyvale / Remote", salary:"$135K–$198K", link:"https://builtin.com/job/chief-staff-chief-marketing-officer-cmo/8252625" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"Navi AI", location:"San Francisco, CA", salary:"Competitive", link:"https://www.glassdoor.com/Job/san-francisco-chief-of-staff-jobs-SRCH_IL.0,13_IC1147401_KO14,28.htm" },
+  { sector:"Tech & AI", title:"Chief of Staff", company:"Hive (AI)", location:"San Francisco, CA", salary:"Competitive", link:"https://www.glassdoor.com/Job/san-francisco-chief-of-staff-jobs-SRCH_IL.0,13_IC1147401_KO14,28.htm" },
+  { sector:"Tech & AI", title:"Director of Executive Operations", company:"Databricks", location:"San Francisco, CA", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CTO", company:"Snowflake", location:"Bozeman, MT / Remote", salary:"$160K–$220K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"VP of Strategic Operations", company:"Twilio", location:"Remote (US)", salary:"$170K–$230K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Senior Executive Assistant to CEO", company:"Zoom Video", location:"San Jose, CA (Hybrid)", salary:"$100K–$135K", link:"https://www.indeed.com/q-executive-assistant-technology-jobs.html" },
+  { sector:"Tech & AI", title:"Chief Administrative Officer", company:"HubSpot", location:"Cambridge, MA", salary:"$180K–$240K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Executive Business Partner to CPO", company:"Notion", location:"San Francisco, CA", salary:"$120K–$155K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO (Utilities SaaS)", company:"SpryPoint", location:"Remote / Hybrid", salary:"Competitive", link:"https://www.ziprecruiter.com/Jobs/Chief-Of-Staff" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"Mochi Health", location:"San Francisco, CA", salary:"Competitive", link:"https://www.glassdoor.com/Job/san-francisco-chief-of-staff-jobs-SRCH_IL.0,13_IC1147401_KO14,28.htm" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"Beam Impact", location:"New York City, NY", salary:"Competitive", link:"https://www.glassdoor.com/Job/new-york-chief-of-staff-jobs-SRCH_IL.0,8_IC1132348_KO9,23.htm" },
+  { sector:"Financial Services", title:"Sr. Director Chief of Staff – Bank Tech", company:"Capital One", location:"Hybrid (5 locations)", salary:"$245K–$336K", link:"https://builtin.com/job/sr-director-chief-staff-bank-tech-account-servicing/8279620" },
+  { sector:"Financial Services", title:"Manager, Chief of Staff – Software", company:"Capital One", location:"Remote / Hybrid", salary:"$144K–$181K", link:"https://builtin.com/job/manager-chief-staff-capital-one-software-remote/7808507" },
+  { sector:"Financial Services", title:"Manager, Chief of Staff – Communications", company:"Capital One", location:"McLean, VA (Hybrid)", salary:"$150K–$188K", link:"https://builtin.com/job/manager-chief-staff-corporate-communications/8040604" },
+  { sector:"Financial Services", title:"Chief of Staff – Lead Technical Program Manager", company:"JPMorganChase", location:"Jersey City, NJ (Hybrid)", salary:"Competitive", link:"https://builtin.com/job/deputy-chief-staff-lead-technical-program-manager-infrastructure-network/7807728" },
+  { sector:"Financial Services", title:"Principal Technical Program Manager – CoS", company:"JPMorganChase", location:"New York, NY (Hybrid)", salary:"Competitive", link:"https://builtin.com/job/principal-technical-program-manager-chief-staff/8016471" },
+  { sector:"Financial Services", title:"Senior Executive Assistant to CEO", company:"Goldman Sachs", location:"New York, NY", salary:"$110K–$150K", link:"https://www.indeed.com/q-senior-executive-assistant-finance-jobs.html" },
+  { sector:"Financial Services", title:"Chief Administrative Officer", company:"Fidelity Investments", location:"Boston, MA (Hybrid)", salary:"$180K–$250K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Director of Executive Operations", company:"BlackRock", location:"New York, NY", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"VP of Operations & Strategy", company:"Affirm", location:"Remote (US)", salary:"$150K–$200K", link:"https://www.indeed.com/q-chief-of-staff-jobs.html" },
+  { sector:"Financial Services", title:"Executive Business Partner to CFO", company:"Visa", location:"San Francisco, CA (Hybrid)", salary:"$120K–$155K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Chief of Staff (Wealth Management)", company:"Morgan Stanley", location:"New York, NY", salary:"Competitive", link:"https://www.linkedin.com/jobs/chief-of-staff-jobs" },
+  { sector:"Financial Services", title:"Chief of Staff to COO", company:"Coinbase", location:"Remote (US)", salary:"$176K–$207K", link:"https://builtin.com/job/chief-staff-coo/7788275" },
+  { sector:"Financial Services", title:"Director of Strategic Initiatives", company:"American Express", location:"New York, NY (Hybrid)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Chief of Staff to CEO", company:"Robinhood", location:"Menlo Park, CA", salary:"$170K–$220K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Senior Executive Assistant to Chairman", company:"Berkshire Hathaway", location:"Omaha, NE", salary:"$95K–$130K", link:"https://www.indeed.com/q-senior-executive-assistant-finance-jobs.html" },
+  { sector:"Financial Services", title:"Chief of Staff to President", company:"Vanguard Group", location:"Malvern, PA (Hybrid)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Executive Operations Manager", company:"Charles Schwab", location:"Westlake, TX (Hybrid)", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Chief of Staff to CRO", company:"Nasdaq", location:"New York, NY", salary:"$160K–$215K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"VP of Operations, Investment Banking", company:"Lazard", location:"New York, NY", salary:"$180K–$250K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Chief of Staff, Financial Markets", company:"IMC Financial Markets", location:"Chicago, IL", salary:"Competitive", link:"https://www.glassdoor.com/Job/chicago-chief-of-staff-jobs-SRCH_IL.0,7_IC1128808_KO8,22.htm" },
+  { sector:"Financial Services", title:"Executive Business Partner to CEO", company:"Ally Financial", location:"Detroit, MI (Hybrid)", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Associate Chief of Staff", company:"Pager Health", location:"Remote (US)", salary:"$150K–$165K", link:"https://builtin.com/job/associate-chief-staff/8206493" },
+  { sector:"Healthcare", title:"Chief of Staff to COO", company:"Iterative Health", location:"Boston, MA", salary:"Competitive", link:"https://www.glassdoor.com/Job/boston-chief-of-staff-jobs-SRCH_IL.0,6_IC1154532_KO7,21.htm" },
+  { sector:"Healthcare", title:"Chief of Staff to CEO", company:"Ucardia", location:"Dallas / NYC / Remote", salary:"$170K–$210K", link:"https://www.ziprecruiter.com/Jobs/Chief-Of-Staff" },
+  { sector:"Healthcare", title:"Director of Strategic Initiatives", company:"Mayo Clinic", location:"Rochester, MN", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Chief Administrative Officer", company:"Kaiser Permanente", location:"Oakland, CA", salary:"$200K–$280K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Senior Executive Assistant to CEO", company:"CVS Health", location:"Woonsocket, RI (Hybrid)", salary:"$90K–$120K", link:"https://www.indeed.com/q-executive-assistant-healthcare-jobs.html" },
+  { sector:"Healthcare", title:"VP of Operations", company:"Teladoc Health", location:"Remote (US)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Executive Operations Manager", company:"Humana", location:"Louisville, KY (Hybrid)", salary:"$100K–$140K", link:"https://www.indeed.com/q-healthcare-chief-of-staff-to-ceo-jobs.html" },
+  { sector:"Healthcare", title:"Chief of Staff, Medical Home Network", company:"Medical Home Network", location:"Chicago, IL", salary:"Competitive", link:"https://www.glassdoor.com/Job/chicago-chief-of-staff-jobs-SRCH_IL.0,7_IC1128808_KO8,22.htm" },
+  { sector:"Healthcare", title:"Director of Executive Operations", company:"Cleveland Clinic", location:"Cleveland, OH", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Executive Business Partner to CMO", company:"Optum (UnitedHealth)", location:"Remote / Hybrid", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Chief of Staff to CEO", company:"Elevance Health", location:"Indianapolis, IN (Hybrid)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"VP of Strategic Operations", company:"Centene Corporation", location:"St. Louis, MO", salary:"$170K–$230K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Senior Executive Assistant to CMO", company:"Cigna Group", location:"Bloomfield, CT (Hybrid)", salary:"$95K–$130K", link:"https://www.indeed.com/q-executive-assistant-healthcare-jobs.html" },
+  { sector:"Healthcare", title:"Chief of Staff to President", company:"Johns Hopkins Medicine", location:"Baltimore, MD", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Director of Operations", company:"Mass General Brigham", location:"Boston, MA", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Executive Operations Manager", company:"Intermountain Health", location:"Salt Lake City, UT", salary:"$105K–$140K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Chief of Staff to CEO", company:"Hims & Hers Health", location:"San Francisco, CA", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"VP of Operations", company:"Oak Street Health", location:"Chicago, IL", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Chief Administrative Officer", company:"Ascension Health", location:"St. Louis, MO", salary:"$190K–$260K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Higher Education", title:"Chief of Staff", company:"City College of San Francisco", location:"San Francisco, CA", salary:"$143K–$243K", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"Chief of Staff to the President", company:"Colorado State University", location:"Fort Collins, CO", salary:"Competitive", link:"https://www.indeed.com/q-higher-education-chief-of-staff-jobs.html" },
+  { sector:"Higher Education", title:"Assistant Vice Chancellor & Chief of Staff", company:"UC Berkeley", location:"Berkeley, CA", salary:"Competitive", link:"https://www.indeed.com/q-higher-education-chief-of-staff-jobs.html" },
+  { sector:"Higher Education", title:"Chief of Staff, Vanderbilt Enterprises", company:"Vanderbilt University", location:"Nashville, TN", salary:"Competitive", link:"https://www.indeed.com/q-higher-education-chief-of-staff-jobs.html" },
+  { sector:"Higher Education", title:"Chief of Staff to the Dean", company:"Penn State University", location:"University Park, PA", salary:"Competitive", link:"https://www.indeed.com/q-higher-education-chief-of-staff-jobs.html" },
+  { sector:"Higher Education", title:"Senior Executive Assistant to President", company:"Harvard University", location:"Cambridge, MA", salary:"$85K–$110K", link:"https://www.indeed.com/q-executive-assistant-university-jobs.html" },
+  { sector:"Higher Education", title:"Director of Strategic Initiatives", company:"MIT", location:"Cambridge, MA", salary:"$110K–$150K", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"Chief of Staff to VP, Admissions", company:"Johns Hopkins University", location:"Baltimore, MD", salary:"Competitive", link:"https://www.indeed.com/q-higher-education-chief-of-staff-jobs.html" },
+  { sector:"Higher Education", title:"Chief Administrative Officer", company:"Howard University", location:"Washington, DC", salary:"$140K–$180K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Higher Education", title:"Executive Operations Manager, President's Office", company:"Spelman College", location:"Atlanta, GA", salary:"Competitive", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"Chief of Staff", company:"College of DuPage", location:"Glen Ellyn, IL", salary:"Competitive", link:"https://www.glassdoor.com/Job/chicago-chief-of-staff-jobs-SRCH_IL.0,7_IC1128808_KO8,22.htm" },
+  { sector:"Higher Education", title:"Chief of Staff", company:"San Francisco Bay University", location:"Fremont, CA", salary:"$190K–$210K", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"VP of Operations & Strategy", company:"George Washington University", location:"Washington, DC", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Higher Education", title:"Director of Executive Operations", company:"Columbia University", location:"New York, NY", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Higher Education", title:"Chief of Staff to Chancellor", company:"University of California System", location:"Oakland, CA", salary:"$160K–$210K", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"Senior Executive Assistant to Provost", company:"Yale University", location:"New Haven, CT", salary:"$85K–$115K", link:"https://www.indeed.com/q-executive-assistant-university-jobs.html" },
+  { sector:"Higher Education", title:"Chief of Staff to President", company:"Morehouse College", location:"Atlanta, GA", salary:"Competitive", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"Director of Strategic Initiatives", company:"University of Michigan", location:"Ann Arbor, MI", salary:"$110K–$150K", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"Chief of Staff", company:"CUNY", location:"New York, NY", salary:"Competitive", link:"https://www.glassdoor.com/Job/new-york-chief-of-staff-jobs-SRCH_IL.0,8_IC1132348_KO9,23.htm" },
+  { sector:"Higher Education", title:"Executive Operations Manager", company:"Texas A&M University", location:"College Station, TX", salary:"$95K–$130K", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"UNCF", location:"Washington, DC / Atlanta, GA", salary:"$120K–$140K", link:"https://www.simplyhired.com/search?q=nonprofit+chief+of+staff" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"Knight First Amendment Institute", location:"New York, NY", salary:"Competitive", link:"https://www.indeed.com/q-nonprofit-chief-of-staff-remote-jobs.html" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"DonorsChoose", location:"Remote (US)", salary:"$84K–$110K", link:"https://jobs.ffwd.org/companies/donorschoose/jobs/27059485-chief-of-staff" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"IEEE", location:"New York, NY / Piscataway, NJ", salary:"$227K–$292K", link:"https://www.indeed.com/q-new-york-city-chief-of-staff-nonprofit-jobs.html" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"Make-A-Wish America", location:"Remote (US)", salary:"Competitive", link:"https://www.indeed.com/q-nonprofit-chief-of-staff-remote-jobs.html" },
+  { sector:"Nonprofit", title:"Senior Executive Assistant to CEO", company:"NAACP", location:"Baltimore, MD", salary:"$70K–$95K", link:"https://www.indeed.com/q-nonprofit-executive-assistant-jobs.html" },
+  { sector:"Nonprofit", title:"Director of Executive Operations", company:"Urban League", location:"New York, NY", salary:"$90K–$120K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Chief Administrative Officer", company:"United Way Worldwide", location:"Alexandria, VA", salary:"$130K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Executive Business Partner to CEO", company:"Teach For America", location:"New York, NY (Hybrid)", salary:"$85K–$110K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Chief of Staff to CEO", company:"Heartland Human Care Services", location:"Chicago, IL", salary:"Competitive", link:"https://www.glassdoor.com/Job/chicago-chief-of-staff-jobs-SRCH_IL.0,7_IC1128808_KO8,22.htm" },
+  { sector:"Nonprofit", title:"VP of National Impact", company:"Generation Hope", location:"Washington, DC", salary:"Competitive", link:"https://www.indeed.com/q-nonprofit-chief-of-staff-jobs.html" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"ACLU", location:"New York, NY", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Director of Strategic Initiatives", company:"Robert Wood Johnson Foundation", location:"Princeton, NJ (Hybrid)", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Chief of Staff to CEO", company:"Equal Justice Initiative", location:"Montgomery, AL", salary:"Competitive", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Senior Executive Assistant to President", company:"Rockefeller Brothers Fund", location:"New York, NY", salary:"$85K–$115K", link:"https://www.indeed.com/q-nonprofit-executive-assistant-jobs.html" },
+  { sector:"Nonprofit", title:"Executive Operations Manager", company:"National Urban League", location:"New York, NY", salary:"$90K–$120K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"Children's Defense Fund", location:"Washington, DC", salary:"Competitive", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"VP of Operations", company:"City Year", location:"Boston, MA (Hybrid)", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"UCAN", location:"Chicago, IL", salary:"Competitive", link:"https://www.glassdoor.com/Job/chicago-chief-of-staff-jobs-SRCH_IL.0,7_IC1128808_KO8,22.htm" },
+  { sector:"Nonprofit", title:"Executive Business Partner to Executive Director", company:"Vera Institute of Justice", location:"New York, NY", salary:"$90K–$120K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Deputy CoS (SkillBridge), Office of CEO", company:"Anduril Industries", location:"Costa Mesa, CA", salary:"$113K–$149K", link:"https://builtin.com/job/deputy-chief-staff-office-ceo/8223078" },
+  { sector:"Government", title:"Chief of Staff, Laboratory Director", company:"Pacific Northwest National Laboratory", location:"Richland, WA", salary:"Competitive", link:"https://www.ziprecruiter.com/Jobs/Chief-Of-Staff" },
+  { sector:"Government", title:"Chief of Staff", company:"NYC Dept. of Investigation", location:"New York, NY", salary:"Competitive", link:"https://www.glassdoor.com/Job/new-york-chief-of-staff-jobs-SRCH_IL.0,8_IC1132348_KO9,23.htm" },
+  { sector:"Government", title:"Chief of Staff (Supreme Judicial Court)", company:"State of Massachusetts", location:"Boston, MA", salary:"Competitive", link:"https://www.glassdoor.com/Job/boston-chief-of-staff-jobs-SRCH_IL.0,6_IC1154532_KO7,21.htm" },
+  { sector:"Government", title:"Senior Executive Assistant to Secretary", company:"U.S. Dept. of Defense", location:"Washington, DC", salary:"$85K–$115K", link:"https://www.usajobs.gov" },
+  { sector:"Government", title:"Director of Strategic Initiatives", company:"NASA", location:"Washington, DC / Houston, TX", salary:"$130K–$165K", link:"https://www.usajobs.gov" },
+  { sector:"Government", title:"Chief Administrative Officer", company:"City of Atlanta", location:"Atlanta, GA", salary:"$120K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Executive Operations Manager", company:"U.S. Army Corps of Engineers", location:"Washington, DC", salary:"$95K–$130K", link:"https://www.usajobs.gov" },
+  { sector:"Government", title:"VP of Operations & Strategy", company:"Leidos (Defense Tech)", location:"Reston, VA (Hybrid)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Chief of Staff to SVP (DoD Program)", company:"Eagle Federal Consulting", location:"Washington, DC / Remote", salary:"Competitive", link:"https://www.glassdoor.com/Job/new-york-chief-of-staff-jobs-SRCH_IL.0,8_IC1132348_KO9,23.htm" },
+  { sector:"Government", title:"Chief of Staff to Mayor", company:"City of Houston", location:"Houston, TX", salary:"$130K–$165K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Director of Operations", company:"U.S. Department of Education", location:"Washington, DC", salary:"$120K–$155K", link:"https://www.usajobs.gov" },
+  { sector:"Government", title:"Senior Executive Assistant to Governor", company:"State of Maryland", location:"Annapolis, MD", salary:"$80K–$110K", link:"https://www.usajobs.gov" },
+  { sector:"Government", title:"Chief of Staff to Secretary", company:"U.S. Dept. of State", location:"Washington, DC", salary:"$145K–$185K", link:"https://www.usajobs.gov" },
+  { sector:"Government", title:"Executive Operations Manager", company:"DC Government", location:"Washington, DC", salary:"$95K–$130K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"VP of Strategic Initiatives", company:"SAIC (Gov't Contractor)", location:"Reston, VA (Hybrid)", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Chief Administrative Officer", company:"City of Los Angeles", location:"Los Angeles, CA", salary:"$140K–$180K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Director of Strategic Initiatives", company:"Booz Allen Hamilton", location:"McLean, VA (Hybrid)", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Chief of Staff", company:"NYC Taxi & Limousine Commission", location:"New York, NY", salary:"Competitive", link:"https://www.glassdoor.com/Job/new-york-chief-of-staff-jobs-SRCH_IL.0,8_IC1132348_KO9,23.htm" },
+  { sector:"Government", title:"Executive Business Partner to Director", company:"U.S. Secret Service", location:"Washington, DC", salary:"$90K–$125K", link:"https://www.usajobs.gov" },
+  { sector:"Consulting", title:"Chief of Staff to CEO", company:"Human Agency", location:"Chicago, IL", salary:"Competitive", link:"https://www.builtinchicago.org/jobs/search/chief-of-staff" },
+  { sector:"Consulting", title:"Chief of Staff (Federal Contracting)", company:"Bodwé Group", location:"Remote / Hybrid", salary:"Competitive", link:"https://www.remoterocketship.com/jobs/chief-of-staff/" },
+  { sector:"Consulting", title:"Director of Strategic Initiatives", company:"McKinsey & Company", location:"New York, NY", salary:"$180K–$250K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Senior Executive Assistant to Managing Partner", company:"Deloitte", location:"Washington, DC (Hybrid)", salary:"$90K–$125K", link:"https://www.indeed.com/q-executive-assistant-consulting-jobs.html" },
+  { sector:"Consulting", title:"VP of Operations", company:"Booz Allen Hamilton", location:"McLean, VA", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Chief Administrative Officer", company:"Accenture Federal Services", location:"Arlington, VA", salary:"$180K–$240K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Executive Operations Manager", company:"KPMG Advisory", location:"New York, NY (Hybrid)", salary:"$110K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Executive Business Partner to Senior Partner", company:"PwC", location:"New York, NY (Hybrid)", salary:"$100K–$140K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Chief of Staff to Chairman", company:"Interdependence (PR / Consulting)", location:"Remote", salary:"Competitive", link:"https://www.remoterocketship.com/jobs/chief-of-staff/" },
+  { sector:"Consulting", title:"Director of Executive Operations", company:"Bain & Company", location:"Boston, MA", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Chief of Staff to Managing Director", company:"Oliver Wyman", location:"New York, NY", salary:"$160K–$215K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Senior Executive Assistant to CEO", company:"FTI Consulting", location:"Washington, DC (Hybrid)", salary:"$90K–$120K", link:"https://www.indeed.com/q-executive-assistant-consulting-jobs.html" },
+  { sector:"Consulting", title:"VP of Strategic Operations", company:"Guidehouse", location:"McLean, VA (Hybrid)", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Chief of Staff to CEO", company:"The Bridgespan Group", location:"Boston, MA (Hybrid)", salary:"$140K–$180K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Executive Operations Manager", company:"L.E.K. Consulting", location:"Boston, MA", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Chief of Staff to CEO", company:"Netflix", location:"Los Angeles, CA", salary:"$200K–$300K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Chief of Staff to CMO", company:"Disney", location:"Burbank, CA (Hybrid)", salary:"$170K–$230K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Senior Executive Assistant to CEO", company:"Warner Bros. Discovery", location:"New York, NY", salary:"$90K–$125K", link:"https://www.indeed.com/q-executive-assistant-media-jobs.html" },
+  { sector:"Media & Marketing", title:"Director of Strategic Initiatives", company:"Spotify", location:"New York, NY (Hybrid)", salary:"$130K–$175K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"VP of Operations", company:"iHeartMedia", location:"New York, NY", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Chief Administrative Officer", company:"Condé Nast", location:"New York, NY", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Executive Business Partner to CEO", company:"BET Networks", location:"New York, NY", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Chief of Staff to CRO", company:"HubSpot", location:"Remote (US)", salary:"$150K–$200K", link:"https://www.builtinboston.com/jobs/search/chief-of-staff" },
+  { sector:"Media & Marketing", title:"Chief of Staff to CMO", company:"NBCUniversal", location:"New York, NY (Hybrid)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"VP of Operations", company:"Paramount Global", location:"New York, NY", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Director of Executive Operations", company:"AMC Networks", location:"New York, NY", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Senior Executive Assistant to CEO", company:"Viacom CBS", location:"New York, NY (Hybrid)", salary:"$90K–$125K", link:"https://www.indeed.com/q-executive-assistant-media-jobs.html" },
+  { sector:"Media & Marketing", title:"Chief of Staff to CEO", company:"Spotify (Global)", location:"New York, NY", salary:"$175K–$230K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Executive Operations Manager", company:"Publicis Groupe", location:"New York, NY (Hybrid)", salary:"$100K–$140K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Chief of Staff to President", company:"Fox Corporation", location:"New York, NY", salary:"$170K–$225K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Chief of Staff to CEO", company:"CrowdStrike", location:"Austin, TX (Remote)", salary:"$180K–$240K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Chief of Staff", company:"Palo Alto Networks", location:"Santa Clara, CA", salary:"$170K–$230K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Director of Strategic Initiatives", company:"Mandiant (Google Cloud)", location:"Remote (US)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"VP of Operations", company:"SentinelOne", location:"Remote (US)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Chief of Staff", company:"Reinforce Labs (AI Safety)", location:"Remote", salary:"Competitive", link:"https://www.chiefjobs.com/chief-of-staff-jobs/" },
+  { sector:"Cybersecurity", title:"Senior Executive Assistant to CISO", company:"Microsoft Security", location:"Redmond, WA (Hybrid)", salary:"$100K–$135K", link:"https://www.indeed.com/q-executive-assistant-cybersecurity-jobs.html" },
+  { sector:"Cybersecurity", title:"Executive Operations Manager", company:"Okta", location:"San Francisco, CA (Hybrid)", salary:"$110K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Chief Administrative Officer", company:"Recorded Future", location:"Boston, MA (Hybrid)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Chief of Staff to CEO", company:"Zscaler", location:"San Jose, CA", salary:"$170K–$225K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Director of Operations", company:"Tenable", location:"Columbia, MD (Hybrid)", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"VP of Strategic Operations", company:"Fortinet", location:"Sunnyvale, CA", salary:"$160K–$215K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Executive Business Partner to CEO", company:"Rapid7", location:"Boston, MA (Hybrid)", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Chief of Staff to Chief People Officer", company:"Samsara", location:"Remote / Hybrid", salary:"$149K–$266K", link:"https://builtin.com/job/chief-staff-head-business-operations-people/8233452" },
+  { sector:"HR Tech", title:"Chief of Staff to CHRO", company:"Workday", location:"Pleasanton, CA (Hybrid)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Director of Executive Operations – People", company:"ServiceNow", location:"Santa Clara, CA", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"VP of People Operations", company:"Lattice", location:"Remote (US)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Senior Executive Assistant to CPO", company:"LinkedIn", location:"Sunnyvale, CA (Hybrid)", salary:"$105K–$140K", link:"https://www.indeed.com/q-executive-assistant-hr-tech-jobs.html" },
+  { sector:"HR Tech", title:"Executive Business Partner to CHRO", company:"ADP", location:"Roseland, NJ (Hybrid)", salary:"$95K–$130K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Chief Administrative Officer – People Division", company:"Oracle", location:"Austin, TX", salary:"$170K–$230K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Executive Operations Manager – Talent", company:"Greenhouse Software", location:"Remote (US)", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Chief of Staff to CHRO", company:"Mastercard", location:"Purchase, NY (Hybrid)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"VP of Human Capital Operations", company:"Mercer", location:"New York, NY (Hybrid)", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Director of Strategic Initiatives – People", company:"Ceridian HCM", location:"Minneapolis, MN (Hybrid)", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Chief of Staff to CPO", company:"Rippling", location:"San Francisco, CA", salary:"$160K–$215K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Chief of Staff to CEO", company:"TeraWatt Infrastructure", location:"San Francisco, CA", salary:"Competitive", link:"https://www.glassdoor.com/Job/san-francisco-chief-of-staff-jobs-SRCH_IL.0,13_IC1147401_KO14,28.htm" },
+  { sector:"Energy & Climate", title:"Chief of Staff", company:"Mitti Labs (Climate Tech)", location:"Remote", salary:"Competitive", link:"https://www.remoterocketship.com/jobs/chief-of-staff/" },
+  { sector:"Energy & Climate", title:"Director of Strategic Initiatives", company:"NextEra Energy", location:"Juno Beach, FL", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"VP of Operations", company:"Sunrun", location:"San Francisco, CA (Hybrid)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Chief Administrative Officer", company:"Dominion Energy", location:"Richmond, VA", salary:"$170K–$230K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Senior Executive Assistant to CEO", company:"Rivian", location:"Irvine, CA", salary:"$100K–$135K", link:"https://www.indeed.com/q-executive-assistant-energy-jobs.html" },
+  { sector:"Energy & Climate", title:"Executive Operations Manager", company:"Bloom Energy", location:"San Jose, CA", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Executive Business Partner to CEO", company:"Arcadia (Clean Energy)", location:"Remote (US)", salary:"$95K–$130K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Chief of Staff to CEO", company:"Form Energy", location:"Somerville, MA", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"VP of Strategic Operations", company:"Plug Power", location:"Latham, NY", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Director of Operations", company:"Ørsted (US)", location:"Boston, MA (Hybrid)", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Chief of Staff to President", company:"Avangrid", location:"Orange, CT", salary:"$150K–$195K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Principal, Marketing Chief of Staff", company:"Chamberlain Group", location:"Oak Brook, IL (Hybrid)", salary:"$130K–$227K", link:"https://builtin.com/job/principal-marketing-chief-staff/8244198" },
+  { sector:"Manufacturing", title:"Director, Supply Chain & Chief of Staff", company:"Motorola Solutions", location:"Chicago, IL", salary:"Competitive", link:"https://www.builtinchicago.org/jobs/search/chief-of-staff" },
+  { sector:"Manufacturing", title:"Chief of Staff to CEO", company:"Whirlpool Corporation", location:"Benton Harbor, MI", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Senior Executive Assistant to CEO", company:"3M", location:"St. Paul, MN (Hybrid)", salary:"$90K–$120K", link:"https://www.indeed.com/q-executive-assistant-manufacturing-jobs.html" },
+  { sector:"Manufacturing", title:"VP of Operations", company:"Tyson Foods", location:"Springdale, AR", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Director of Executive Operations", company:"Procter & Gamble", location:"Cincinnati, OH (Hybrid)", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Chief Administrative Officer", company:"Caterpillar Inc.", location:"Irving, TX", salary:"$180K–$240K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Executive Operations Manager", company:"Nike", location:"Beaverton, OR (Hybrid)", salary:"$100K–$140K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Chief of Staff to CEO", company:"Raycon Electronics", location:"Remote / Hybrid", salary:"Competitive", link:"https://www.chiefjobs.com/chief-of-staff-jobs/" },
+  { sector:"Manufacturing", title:"VP of Strategic Operations", company:"General Mills", location:"Minneapolis, MN (Hybrid)", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Director of Operations", company:"Harley-Davidson", location:"Milwaukee, WI", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Executive Business Partner to CEO", company:"Stanley Black & Decker", location:"New Britain, CT (Hybrid)", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Chief of Staff to CXO", company:"Revantage (Blackstone RE)", location:"Chicago, IL", salary:"Competitive", link:"https://www.builtinchicago.org/jobs/search/chief-of-staff" },
+  { sector:"Real Estate", title:"Chief of Staff to CEO", company:"CBRE Group", location:"Dallas, TX (Hybrid)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Senior Executive Assistant to President", company:"Jones Lang LaSalle (JLL)", location:"Chicago, IL (Hybrid)", salary:"$85K–$115K", link:"https://www.indeed.com/q-executive-assistant-real-estate-jobs.html" },
+  { sector:"Real Estate", title:"Director of Strategic Initiatives", company:"Related Companies", location:"New York, NY", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"VP of Operations", company:"Zillow Group", location:"Remote (US)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Chief Administrative Officer", company:"Cushman & Wakefield", location:"Chicago, IL", salary:"$160K–$220K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Executive Business Partner to CEO", company:"Redfin", location:"Seattle, WA (Hybrid)", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Executive Operations Manager", company:"Opendoor Technologies", location:"Remote (US)", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Chief of Staff to CEO", company:"CoStar Group", location:"Washington, DC (Hybrid)", salary:"$155K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Director of Operations", company:"Prologis", location:"San Francisco, CA (Hybrid)", salary:"$130K–$175K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Amazon", location:"Seattle, WA (Hybrid)", salary:"$110K–$150K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Apple", location:"Cupertino, CA", salary:"$120K–$160K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Google (Alphabet)", location:"Mountain View, CA (Hybrid)", salary:"$115K–$155K", link:"https://www.indeed.com/q-senior-executive-assistant-technology-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Business Partner to C-Suite", company:"Meta", location:"Menlo Park, CA (Hybrid)", salary:"$120K–$165K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff & Executive Assistant", company:"Family Office / UHNW Principal", location:"New York, NY", salary:"$120K–$180K", link:"https://www.indeed.com/q-chief-of-staff-executive-assistant-jobs.html" },
+  { sector:"Executive Admin", title:"Director of Executive Operations", company:"Bill & Melinda Gates Foundation", location:"Seattle, WA", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Executive Operations Manager", company:"Rockefeller Foundation", location:"New York, NY", salary:"$100K–$140K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"JPMorganChase", location:"New York, NY (Hybrid)", salary:"$100K–$135K", link:"https://www.indeed.com/q-senior-executive-assistant-finance-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Business Partner to Founder", company:"VC-Backed Startup", location:"San Francisco, CA / Remote", salary:"$110K–$150K", link:"https://wellfound.com/role/chief-of-staff" },
+  { sector:"Executive Admin", title:"Chief of Staff & Senior EA to CEO", company:"Luxury Brand / Private Co.", location:"New York, NY", salary:"$130K–$175K", link:"https://www.indeed.com/q-chief-of-staff-executive-assistant-jobs.html" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to Board Chair", company:"Fortune 500 Corporation", location:"Chicago, IL (Hybrid)", salary:"$95K–$130K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Business Partner to CEO", company:"Twilio", location:"Remote (US)", salary:"$115K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff to Founder & CEO", company:"Series B SaaS Startup", location:"New York, NY / Remote", salary:"$130K–$170K", link:"https://wellfound.com/role/chief-of-staff" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Uber", location:"San Francisco, CA (Hybrid)", salary:"$110K–$145K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Operations Manager", company:"Airbnb", location:"San Francisco, CA (Hybrid)", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff to CEO", company:"Lyft", location:"San Francisco, CA", salary:"$155K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Twitter / X", location:"San Francisco, CA", salary:"$100K–$135K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Business Partner to CEO", company:"DoorDash", location:"San Francisco, CA (Hybrid)", salary:"$115K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff & EA to CEO", company:"Private Equity Firm", location:"New York, NY", salary:"$140K–$180K", link:"https://www.indeed.com/q-chief-of-staff-executive-assistant-jobs.html" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to President", company:"The White House (Federal)", location:"Washington, DC", salary:"$85K–$115K", link:"https://www.usajobs.gov" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"Plaid", location:"San Francisco, CA", salary:"$170K–$220K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Director of Operations", company:"Asana", location:"San Francisco, CA (Hybrid)", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CTO", company:"Cloudflare", location:"San Francisco, CA", salary:"$165K–$215K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Executive Business Partner to CEO", company:"Dropbox", location:"Remote (US)", salary:"$115K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"VP of Strategic Operations", company:"HashiCorp", location:"Remote (US)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"Airtable", location:"San Francisco, CA", salary:"$165K–$215K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Director of Executive Operations", company:"Brex", location:"San Francisco, CA", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CRO", company:"Gong.io", location:"Remote (US)", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Executive Operations Manager", company:"Intercom", location:"San Francisco, CA (Hybrid)", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"Scale AI", location:"San Francisco, CA", salary:"$180K–$240K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Chief of Staff to CEO", company:"SoFi Technologies", location:"San Francisco, CA", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Senior Executive Assistant to CEO", company:"PayPal", location:"San Jose, CA (Hybrid)", salary:"$100K–$135K", link:"https://www.indeed.com/q-senior-executive-assistant-finance-jobs.html" },
+  { sector:"Financial Services", title:"Director of Strategic Initiatives", company:"Mastercard", location:"Purchase, NY (Hybrid)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Chief of Staff to President", company:"Synchrony Financial", location:"Stamford, CT (Hybrid)", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"VP of Operations", company:"Nuveen Investments", location:"New York, NY", salary:"$160K–$215K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Chief of Staff to CEO", company:"Devoted Health", location:"Waltham, MA", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Director of Strategic Initiatives", company:"Aetna (CVS Health)", location:"Hartford, CT (Hybrid)", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"VP of Operations", company:"DaVita", location:"Denver, CO (Hybrid)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Executive Business Partner to CEO", company:"Privia Health", location:"Arlington, VA (Hybrid)", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Chief of Staff to CMO", company:"Evolent Health", location:"Arlington, VA", salary:"$145K–$190K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Chief of Staff to CEO", company:"Year Up", location:"Boston, MA (Hybrid)", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Director of Operations", company:"College Advising Corps", location:"Remote (US)", salary:"$90K–$120K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Executive Business Partner to CEO", company:"Robin Hood Foundation", location:"New York, NY", salary:"$95K–$125K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"National Education Association", location:"Washington, DC", salary:"$130K–$165K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"VP of Operations", company:"Communities In Schools", location:"Arlington, VA (Hybrid)", salary:"$115K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Chief of Staff to Commissioner", company:"NYC Dept. of Buildings", location:"New York, NY", salary:"Competitive", link:"https://www.glassdoor.com/Job/new-york-chief-of-staff-jobs-SRCH_IL.0,8_IC1132348_KO9,23.htm" },
+  { sector:"Government", title:"Director of Operations", company:"GSA (Gen. Services Admin.)", location:"Washington, DC", salary:"$115K–$150K", link:"https://www.usajobs.gov" },
+  { sector:"Government", title:"Executive Operations Manager", company:"City of Chicago", location:"Chicago, IL", salary:"$95K–$130K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Chief of Staff to County Executive", company:"Montgomery County, MD", location:"Rockville, MD", salary:"$120K–$155K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"VP of Operations", company:"RAND Corporation", location:"Santa Monica, CA", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Chief of Staff to CEO", company:"Strategy&", location:"New York, NY", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Director of Operations", company:"Huron Consulting Group", location:"Chicago, IL (Hybrid)", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Executive Business Partner to Partner", company:"Boston Consulting Group", location:"Boston, MA", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Chief of Staff to CEO", company:"Navigant Consulting", location:"Chicago, IL", salary:"$145K–$190K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"VP of Strategic Operations", company:"ICF International", location:"Fairfax, VA (Hybrid)", salary:"$150K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Instacart", location:"San Francisco, CA (Hybrid)", salary:"$105K–$140K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Business Partner to Founder", company:"Canva", location:"Remote (US)", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff to CEO", company:"Grammarly", location:"Remote (US)", salary:"$155K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Peloton", location:"New York, NY (Hybrid)", salary:"$100K–$135K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Operations Manager", company:"WeWork", location:"New York, NY (Hybrid)", salary:"$100K–$135K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff to Founder", company:"Early-Stage AI Startup", location:"Remote (US)", salary:"$130K–$165K", link:"https://wellfound.com/role/chief-of-staff" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Snap Inc.", location:"Santa Monica, CA (Hybrid)", salary:"$105K–$140K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" },
+  { sector:"Executive Admin", title:"Executive Business Partner to CEO", company:"Block (Square)", location:"San Francisco, CA (Hybrid)", salary:"$115K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff & EA to CEO", company:"Series C HealthTech Startup", location:"New York, NY", salary:"$135K–$175K", link:"https://wellfound.com/role/chief-of-staff" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to Chairman", company:"Brookings Institution", location:"Washington, DC", salary:"$85K–$115K", link:"https://www.indeed.com/q-nonprofit-executive-assistant-jobs.html" },
+  { sector:"Tech & AI", title:"Chief of Staff to CEO", company:"Ripple", location:"San Francisco, CA", salary:"$170K–$220K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"VP of Operations", company:"Zendesk", location:"San Francisco, CA (Hybrid)", salary:"$160K–$210K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Tech & AI", title:"Director of Strategic Initiatives", company:"Twitch (Amazon)", location:"San Francisco, CA", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Chief of Staff to CEO", company:"LendingClub", location:"San Francisco, CA", salary:"$155K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Executive Operations Manager", company:"Truist Financial", location:"Charlotte, NC (Hybrid)", salary:"$105K–$140K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Financial Services", title:"Senior Executive Assistant to CEO", company:"Citizens Financial Group", location:"Providence, RI (Hybrid)", salary:"$90K–$120K", link:"https://www.indeed.com/q-senior-executive-assistant-finance-jobs.html" },
+  { sector:"Healthcare", title:"Chief of Staff to CEO", company:"Nuvation Bio", location:"New York, NY", salary:"$155K–$200K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Healthcare", title:"Director of Operations", company:"UPMC Health System", location:"Pittsburgh, PA", salary:"$120K–$160K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Higher Education", title:"Chief of Staff to President", company:"Clark Atlanta University", location:"Atlanta, GA", salary:"Competitive", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Higher Education", title:"Executive Operations Manager", company:"Florida A&M University", location:"Tallahassee, FL", salary:"Competitive", link:"https://www.higheredjobs.com/executive/search.cfm?JobCat=207" },
+  { sector:"Nonprofit", title:"Chief of Staff", company:"Harlem Children's Zone", location:"New York, NY", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Nonprofit", title:"Director of Operations", company:"First Book", location:"Washington, DC (Hybrid)", salary:"$90K–$120K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Chief of Staff to Superintendent", company:"DC Public Schools", location:"Washington, DC", salary:"$115K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Government", title:"Executive Operations Manager", company:"Prince George's County, MD", location:"Upper Marlboro, MD", salary:"$90K–$125K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Chief of Staff to CEO", company:"Censeo Consulting Group", location:"Washington, DC", salary:"$130K–$170K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Consulting", title:"Executive Operations Manager", company:"Slalom Consulting", location:"Seattle, WA (Hybrid)", salary:"$110K–$145K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Chief of Staff to CEO", company:"Vice Media", location:"New York, NY", salary:"$150K–$195K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Media & Marketing", title:"Director of Operations", company:"Buzzfeed", location:"New York, NY (Hybrid)", salary:"$110K–$150K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Cybersecurity", title:"Chief of Staff to CEO", company:"Arctic Wolf", location:"Eden Prairie, MN", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"HR Tech", title:"Chief of Staff to CEO", company:"BambooHR", location:"Lindon, UT (Hybrid)", salary:"$140K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Energy & Climate", title:"Chief of Staff to CEO", company:"Sunlight Financial", location:"New York, NY", salary:"$145K–$190K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Manufacturing", title:"Chief of Staff to President", company:"Kellogg Company", location:"Battle Creek, MI (Hybrid)", salary:"$155K–$205K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Real Estate", title:"Chief of Staff to CEO", company:"AvalonBay Communities", location:"Arlington, VA (Hybrid)", salary:"$150K–$195K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Chief of Staff to CEO", company:"Warby Parker", location:"New York, NY (Hybrid)", salary:"$145K–$185K", link:"https://www.linkedin.com/jobs/" },
+  { sector:"Executive Admin", title:"Senior Executive Assistant to CEO", company:"Stitch Fix", location:"San Francisco, CA (Hybrid)", salary:"$100K–$135K", link:"https://www.indeed.com/q-senior-executive-assistant-ceo-jobs.html" }
+];
+
+const SECTOR_META = {
+  "Tech & AI":         {},
+  "Financial Services":{},
+  "Healthcare":        {},
+  "Higher Education":  {},
+  "Nonprofit":         {},
+  "Government":        {},
+  "Consulting":        {},
+  "Media & Marketing": {},
+  "Cybersecurity":     {},
+  "HR Tech":           {},
+  "Energy & Climate":  {},
+  "Manufacturing":     {},
+  "Real Estate":       {},
+  "Executive Admin":   {},
+};
+
+const OTHER_SECTORS = [
+  "Consulting","Media & Marketing","Cybersecurity",
+  "HR Tech","Energy & Climate","Manufacturing","Real Estate"
+];
+
+let activeSector = "all";
+let searchTerm = "";
+
+function locIcon() {
+  return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+}
+function dolIcon() {
+  return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+}
+function arrIcon() {
+  return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1e5f7a" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+}
+
+function getFiltered() {
+  return JOBS.filter(function(j) {
+    var ms = activeSector === "all" ||
+      (activeSector === "other" && OTHER_SECTORS.includes(j.sector)) ||
+      j.sector === activeSector;
+    var q = searchTerm.toLowerCase();
+    var mq = !q || [j.title, j.company, j.location, j.sector].some(function(f) {
+      return f.toLowerCase().includes(q);
+    });
+    return ms && mq;
+  });
+}
+
+function renderCard(j) {
+  var hasSal = j.salary && j.salary !== "Competitive";
+  return '<a class="job-card" href="' + j.link + '" target="_blank" rel="noopener">' +
+    '<div class="card-top"><div class="job-title">' + j.title + '</div>' +
+    '<div class="apply-arrow">' + arrIcon() + '</div></div>' +
+    '<div class="job-company">' + j.company + '</div>' +
+    '<div class="card-tags">' +
+      '<span class="tag">' + locIcon() + ' ' + j.location + '</span>' +
+      (hasSal
+        ? '<span class="tag salary-tag">' + dolIcon() + ' ' + j.salary + '</span>'
+        : '<span class="tag">' + dolIcon() + ' Competitive</span>') +
+    '</div></a>';
+}
+
+function render() {
+  var filtered = getFiltered();
+  var mc = document.getElementById("mainContent");
+  var nr = document.getElementById("noResults");
+  var rc = document.getElementById("resultCount");
+
+  rc.innerHTML = "<strong>" + filtered.length + "</strong> role" + (filtered.length !== 1 ? "s" : "");
+
+  if (!filtered.length) {
+    mc.innerHTML = "";
+    nr.style.display = "block";
+    return;
+  }
+  nr.style.display = "none";
+
+  var order = [];
+  JOBS.forEach(function(j) { if (!order.includes(j.sector)) order.push(j.sector); });
+
+  var by = {};
+  order.forEach(function(s) { by[s] = []; });
+  filtered.forEach(function(j) { by[j.sector].push(j); });
+
+  var html = "";
+  order.forEach(function(s) {
+    var jobs = by[s];
+    if (!jobs.length) return;
+    html += '<div class="sector-section">' +
+      '<div class="sector-heading">' +
+        '<div class="sector-dot"></div>' +
+        '<div class="sector-title">' + s + '</div>' +
+        '<div class="sector-line"></div>' +
+        '<div class="sector-count">' + jobs.length + ' role' + (jobs.length !== 1 ? 's' : '') + '</div>' +
+      '</div>' +
+      '<div class="jobs-grid">' + jobs.map(renderCard).join("") + '</div>' +
+    '</div>';
+  });
+  mc.innerHTML = html;
+
+  var cards = mc.querySelectorAll(".job-card");
+  cards.forEach(function(c, i) {
+    c.style.opacity = "0";
+    c.style.transform = "translateY(8px)";
+    c.style.transition = "opacity 0.22s ease, transform 0.22s ease, box-shadow 0.2s, border-color 0.2s";
+    setTimeout(function() {
+      c.style.opacity = "1";
+      c.style.transform = "translateY(0)";
+    }, 10 + i * 8);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  document.querySelectorAll(".filter-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      activeSector = btn.dataset.sector;
+      render();
+    });
+  });
+
+  var debounce;
+  document.getElementById("searchInput").addEventListener("input", function(e) {
+    clearTimeout(debounce);
+    debounce = setTimeout(function() {
+      searchTerm = e.target.value;
+      render();
+    }, 200);
+  });
+
+  render();
+});
+</script>
+</body>
+</html>
